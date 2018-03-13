@@ -1,28 +1,28 @@
-## webpack
+# webpack
 
 webpackは今ではフロントエンドの開発環境の軸となるビルドシステムです。
 webpackを通して、scssやbabelのコンパイル、ベンダープレフィックス付与など、各種やりたいことを実現できます。
 
-### webpackによる環境設定
+## webpackによる環境設定
 
 webpackはモジュールハンドラと呼ばれ、各種jsのモジュール(ライブラリ)の依存関係を解析して１つまたは複数のバンドルファイルを出力します。
 
-### webpackでできること
+## webpackでできること
 
-#### モジュールの同期・非同期読み込み、依存関係解決
+### モジュールの同期・非同期読み込み、依存関係解決
 前途したように、webpackではES modulesで書かれたモジュール読み込みの依存関係を解決し一つのファイルにまとめます。
 また、モジュールは同期読み込みだけでなく、非同期読み込みもできです。つまりネットワーク経由でのモジュール読み込みも可能とします。
 
-#### コード分割
+### コード分割
 webpackを使えば、複数のjsファイルを１つにまとめることができます。
 とはいえ、大規模なアプリケーションの場合、１つにまとめると該当のページで不要なコードを読み込むんでしまうことになります。
 その場合、エントリーポイントとなる起点となるjsファイルを分けることで、必要なコードのみ使用するということが可能になります。
 
-#### jsだけを対象にしていない
+### jsだけを対象にしていない
 js以外にもcssや画像なども設定によって対象とすることができます。
 例えばscssのコンパイルなども行えます
 
-### webpackの設定
+## webpackの設定
 
 webpackはCLIでも各種コンパイルを行えますが、
 やりたいことが複数あるので、設定ファイルにまとめて書きます。
@@ -32,7 +32,7 @@ webpackはCLIでも各種コンパイルを行えますが、
 $ touch webpack.config.js
 ```
 
-#### とりあえずコンパイルしてみる
+### とりあえずコンパイルしてみる
 
 まず、
 ビルド対象のファイルとその出力先を指定しただけの、簡単なコンパイルを行います。
@@ -78,7 +78,7 @@ console.log($);
 
 [demo: webpack get started](https://github.com/zap-mueda/frontend-env/tree/master/wp-init)
 
-#### loaderを使う
+### loaderを使う
 loaderと呼ばれるモジュールを使うことでbabelやscssを使ってバンドルすることができます
 
 babelを使ってバンドルをする場合は下記のように設定します。
@@ -171,11 +171,11 @@ module.rules配列に新たなオブジェクトを追加しました。scssフ�
 
 [demo: webpack loader](https://github.com/zap-mueda/frontend-env/tree/master/wp-loader)
 
-#### オプションを付け加えていく
+### オプションを付け加えていく
 
 その他の開発環境でやりたいことの設定を紹介していきます。
 
-##### ベンダープレフィックス自動化
+#### ベンダープレフィックス自動化
 
 sass-loeaderとcss-loaderの間にpostcss-loaderを追加して、そのプラグインとしてautoprefixerモジュールを使います。
 
@@ -199,9 +199,9 @@ sass-loeaderとcss-loaderの間にpostcss-loaderを追加して、そのプラ�
 
 ```
 
-[autoprefixer] (https://github.com/postcss/autoprefixer)のオプションで対象となるブラウザの指定もできます
+[autoprefixer](https://github.com/postcss/autoprefixer)のオプションで対象となるブラウザの指定もできます
 
-##### CSS外部ファイル化
+#### CSS外部ファイル化
 
 cssをstyleタグでなく、外部ファイルとして出力したい場合はもあります。
 その場合は、[extract-text-webpack-plugin](https://github.com/webpack-contrib/extract-text-webpack-plugin)というwebpkackのプラグインを使用します。
@@ -247,7 +247,7 @@ plugins: [
 
 ビルドコマンドを実行すると`./assets/css/main.css`が出来上がります。
 
-##### ソースマップ
+#### ソースマップ
 開発中はソースマップがあると便利です。
 ソースマップを出力するもwebpackのオプションでできます。
 
@@ -290,7 +290,7 @@ scssのソースマップを出力するにはloaderのオプションで指定�
 }
 ```
 
-##### ファイル圧縮
+#### ファイル圧縮
 
 ビルドファイルの圧縮はwebpackのプラグインで行えます。
 [UglifyJsPlugin](https://github.com/webpack-contrib/uglifyjs-webpack-plugin)というプラグインを使用します。
@@ -313,7 +313,7 @@ const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
 
 [demo: webpack options](https://github.com/zap-mueda/frontend-env/tree/master/wp-options)
 
-#### 開発サーバー
+### 開発サーバー
 
 開発サーバー用のサーバーは[webpack dev server](https://github.com/webpack/webpack-dev-server)を使用します。
 
@@ -372,7 +372,7 @@ webpack dev serverはビルドファイル出力しません。サーバーを�
 
 [demo: webpack dev server](https://github.com/zap-mueda/frontend-env/tree/master/wp-devserver)
 
-#### 開発用とプロダクト用にビルド処理を分ける
+### 開発用とプロダクト用にビルド処理を分ける
 
 開発用には必要なビルド処理だけどプロダクト用には入らない、ということがあると思います。
 その逆もしかりです。
