@@ -623,5 +623,288 @@ module.exports = (env, argv) => {
 ```
 
 
-
 [demo: webpack deploy](https://github.com/zap-mueda/frontend-env/tree/master/wp4-deploy)
+
+
+### 画像やフォントの扱い
+
+css内で画像やフォントファイルなどを読み込む場合は、新たなローダーが必要になります。
+
+#### file-loader
+
+画像などのファイルを指定したディレクトリに吐き出します。
+
+まずは、file-loaderをインストールします。
+
+```bash
+$ npm i file-loader -D
+```
+
+`assets/images`ディレクトリを作成し、適当な画像を格納しましょう。
+
+root/
+　├assets/ 
+　│  └ js/ 
+　│  └ scss/
+　│  └ images/ ← imagesディレクトリを作成
+　
+
+`assets/scss/main.scss`でその画像を読み込みます。
+
+```main.scss
+body {
+  background: black; }
+
+div {
+  display: flex;
+  background-image: url('../images/00013594_72B.jpg');
+}
+```
+
+※画像名は各々格納した画像名にしてください。
+
+このまま、ビルドするとエラーになります。
+そこでfile-loaderの設定をします。
+
+```webpack.config.js
+ module: {
+        rules: [
+        ・
+        ・
+        ・
+         {
+           test: /.(jpe?g|png|gif|svg)/,
+           use: {
+             loader: 'file-loader',
+             options: {
+               name: '[name].[ext]',
+               outputPath : 'images/',
+               publicPath : '../images'
+             }
+           }
+         }
+
+```
+
+上記設定してビルドすることで、`public/images`ディレクトリに画像が格納され、cssで読み込まれた画像に対しても対応することができます。
+
+設定内容を説明すると、
+
+- **options.name**: 出力するファイル名を指定します。`[name]`には元となるファイル名、`[ext]`には元となるファイルの拡張子が入ります。
+- **options.outputPath**: ファイルを出力するパスを指定します。`output.path`からの相対パスです。
+- **options.publicPath**: ビルドで出力されたcssなどに指定するパス
+
+
+webフォントなどのフォントファイルをcssで読み込む場合も同じように書けます。
+
+```webpack.config.js
+ module: {
+        rules: [
+        ・
+        ・
+        ・
+         {
+           test: /.(jpe?g|png|gif|svg)/,
+           use: {
+             loader: 'file-loader',
+             options: {
+               name: '[name].[ext]',
+               outputPath : 'images/',
+               publicPath : '../images'
+             }
+           }
+         },
+         {
+            test: /\.(woff|woff2|eot|ttf|svg|otf)$/,
+            use: [
+              {
+                loader: 'file-loader',
+                options: {
+                  name: '[name].[ext]',
+                  outputPath: 'fonts/',
+                  publicPath : '../fonts'  
+                }
+              }
+            ]
+          },
+
+```
+
+#### 画像圧縮
+
+imageminで画像圧縮も行えます。
+webpackで使うには`image-webpack-loader`を使います。
+
+```bash
+$ npm i image-webpack-loader -D
+```
+
+`webpack.config.js`で画像ファイルの処理をしている箇所に`image-webpack-loader`の設定を追加します。
+
+```webpack.config.js
+
+ module: {
+        rules: [
+        ・
+        ・
+        ・
+         {
+           test: /.(jpe?g|png|gif|svg)/,
+           use: [
+             {
+               loader: 'file-loader',
+               options: {
+                 name: '[name].[ext]',
+                 outputPath : 'images/',
+                 publicPath : '../images'
+               }
+             },
+             {
+             	loader: 'image-webpack-loader',
+             	options: {
+                mozjpeg: {
+                  progressive: true,
+                  quality: 65
+                },
+                pngquant: {
+                  quality: '65-90',
+                  speed: 4
+                },
+                gifsicle: {
+                  interlaced: false,
+                },
+               }
+             },
+           ]
+         },
+```
+
+[demo: webpack file](https://github.com/zap-mueda/frontend-env/tree/master/wp4-file)
+
+#### url-loader
+
+`file-loader`では、cssで読み込まれている画像等を指定したディレクトリに出力しました。
+それとは別に`url-loader`を使うことで[base64にエンコードし、css内にバンドルしてくれます。
+
+[base64ってなんぞ？？理解のために実装してみた](https://qiita.com/PlanetMeron/items/2905e2d0aa7fe46a36d4)
+
+url-loaderをインストールします。
+
+```bash
+$ npm i url-loader -D
+```
+
+`webpack.config.js`で画像の設定をしたfile-loaderの箇所を次のように置き換えましょう。
+
+```webpack.config.js
+ module: {
+        rules: [
+        ・
+        ・
+        ・
+         {
+            test: /.(jpe?g|png|gif|svg)/,
+            use: [
+              {
+                loader: 'url-loader',
+                options: {
+                  limit: 1,
+                  name: '[name].[ext]',
+                  outputPath: 'images/',
+                  publicPath : '../images'
+                }
+              },
+              {
+                loader: 'image-webpack-loader',
+                options: {
+                  mozjpeg: {
+                    progressive: true,
+                    quality: 65
+                  },
+                  pngquant: {
+                    quality: '65-90',
+                    speed: 4
+                  },
+                  gifsicle: {
+                    interlaced: false,
+                  },
+                }
+              },
+            ]
+          },
+
+```
+
+ビルドすると、`asstes/images/`ディレクトリに画像が出力されず、cssでのbase64が読み込まれる形になります。
+
+`file-loader`にはなかったオプションがあります。
+
+
+- **options.limit**: base64に変換するファイルサイズの上限を指定します。単位はバイトです。ここで数値したファイルサイズ以上の場合は、`file-loader`と同じように`outputPath`に指定したディレクトリに外部ファイルとして出力されます。
+
+[demo: webpack url](https://github.com/zap-mueda/frontend-env/tree/master/wp4-url)
+
+
+#### ビルド対象にならない画像について
+
+scssや読み込まれている画像は`file-loader`や`url-loader`の対象になります。
+しかし、htmlなどwebpackでビルド対象になっていないファイル内で読み込まれている画像の扱いは別対応が必要です。
+
+
+対応例は幾つかあります。
+
+① 初めから`public/images`ディレクトリで管理する。
+
+前途したディレクトリ構造では、`assets/images`に画像を入れていました。
+cssで読み込んでいる画像は自動で、`public/images`に出力されますが、
+htmlで読み込んでいる画像は出力されません。
+
+そのため、htmlで読み込む画像は、あらかじめ`public/images`に格納します。
+
+root/
+　├assets/ 
+　│  └ js/ 
+　│  └ scss/
+　│  └ images/ ← scssやjsで読み込む画像
+　├public/
+　　 └ images/ ← htmlで読み込む画像
+
+
+ただし、この方法だと、複数のディレクトリで画像を管理することになります。
+
+② 別処理を用意するして`public/images`に出力する
+
+htmlで読み込んでいる画像は、gulpなどの別処理を用意して、`assets/images`から`public/images`に出力するようにします。
+
+こうすることによって①の問題点だった画像ディレクトリの２元管理を解消できます。
+
+この問題点とすれば、画像処理が２つあることです。
+
+③ webpackでscss内の外部ファイル処理を行わない
+
+画像の処理を②で用意した処理だけにして、webpack側ではファイル処理をしないようにします。
+
+`css-loader`のoptionsに指定します。
+
+```webpack.config.js
+ module: {
+        rules: [
+        ・
+        ・
+        ・
+        use: [
+          {
+            loader: 'css-loader',
+            options: {
+              sourceMap: !PRODUCTION,
+              minimize: PRODUCTION,
+              url: false
+            }
+          },
+```
+
+`options.url`をfalseにします。
+
+※こうすることで、fontファイルも処理されなくなるので、別途`assets`ディレクトリから`public`ディレクトリにコピーする処理が必要になります。
+
+[demo: webpack file html](https://github.com/zap-mueda/frontend-env/tree/master/wp4-file-html)
