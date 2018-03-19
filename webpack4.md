@@ -642,11 +642,13 @@ $ npm i file-loader -D
 
 `assets/images`ディレクトリを作成し、適当な画像を格納しましょう。
 
+```
 root/
 　├assets/ 
 　│  └ js/ 
 　│  └ scss/
 　│  └ images/ ← imagesディレクトリを作成
+```
 　
 
 `assets/scss/main.scss`でその画像を読み込みます。
@@ -861,6 +863,7 @@ htmlで読み込んでいる画像は出力されません。
 
 そのため、htmlで読み込む画像は、あらかじめ`public/images`に格納します。
 
+```
 root/
 　├assets/ 
 　│  └ js/ 
@@ -868,7 +871,7 @@ root/
 　│  └ images/ ← scssやjsで読み込む画像
 　├public/
 　　 └ images/ ← htmlで読み込む画像
-
+```
 
 ただし、この方法だと、複数のディレクトリで画像を管理することになります。
 
